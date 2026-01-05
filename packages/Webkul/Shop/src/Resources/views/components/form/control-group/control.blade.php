@@ -7,7 +7,6 @@
     @case('hidden')
     @case('text')
     @case('email')
-    @case('password')
     @case('number')
         <v-field
             v-slot="{ field, errors }"
@@ -22,6 +21,34 @@
                 {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'mb-1.5 w-full rounded-lg border px-5 py-3 text-base font-normal text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 max-sm:px-4 max-md:py-2 max-sm:text-sm']) }}
             >
         </v-field>
+        @break
+
+    @case('password')
+        <v-password-visibility>
+            <v-field
+                v-slot="{ field, errors }"
+                {{ $attributes->only(['name', ':name', 'value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
+                name="{{ $name }}"
+            >
+                <div class="relative">
+                    <input
+                        ref="passwordInput"
+                        type="password"
+                        name="{{ $name }}"
+                        v-bind="field"
+                        :class="[errors.length ? 'border !border-red-500 hover:border-red-500' : '']"
+                        {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'mb-1.5 w-full rounded-lg border px-5 py-3 text-base font-normal text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 max-sm:px-4 max-md:py-2 max-sm:text-sm ltr:pr-10 rtl:pl-10']) }}
+                    >
+
+                    <button
+                        type="button"
+                        class="icon-eye absolute top-1/2 -translate-y-1/2 transform cursor-pointer text-2xl ltr:right-3 rtl:left-3"
+                        :aria-label="'@lang('shop::app.components.form.password.show-password')'"
+                    >
+                    </button>
+                </div>
+            </v-field>
+        </v-password-visibility>
         @break
 
     @case('file')
@@ -233,3 +260,56 @@
             {{ $slot }}
         </v-field>
 @endswitch
+
+@pushOnce('scripts')
+    <script
+        type="text/x-template"
+        id="v-password-visibility-template"
+    >
+        <div>
+            <slot></slot>
+        </div>
+    </script>
+
+    <script type="module">
+        app.component('v-password-visibility', {
+            template: '#v-password-visibility-template',
+
+            data() {
+                return {
+                    showPassword: false,
+                };
+            },
+
+            mounted() {
+                const button = this.$el.querySelector('button[type="button"]');
+                const input = this.$el.querySelector('input[type="password"]');
+
+                if (button && input) {
+                    button.addEventListener('click', () => {
+                        this.showPassword = !this.showPassword;
+
+                        input.type = this.showPassword ? 'text' : 'password';
+
+                        button.classList.toggle('icon-eye', !this.showPassword);
+                        button.classList.toggle('icon-eye-slash', this.showPassword);
+
+                        button.setAttribute(
+                            'aria-label',
+                            this.showPassword
+                                ? '@lang('shop::app.components.form.password.hide-password')'
+                                : '@lang('shop::app.components.form.password.show-password')'
+                        );
+                    });
+
+                    button.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            button.click();
+                        }
+                    });
+                }
+            },
+        });
+    </script>
+@endPushOnce

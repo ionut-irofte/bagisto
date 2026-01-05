@@ -7,7 +7,6 @@
     @case('hidden')
     @case('text')
     @case('email')
-    @case('password')
     @case('number')
         <v-field
             v-slot="{ field, errors }"
@@ -23,6 +22,33 @@
             />
         </v-field>
 
+        @break
+
+    @case('password')
+        <v-password-visibility>
+            <v-field
+                v-slot="{ field, errors }"
+                {{ $attributes->only(['name', ':name', 'value', ':value', 'v-model', 'rules', ':rules', 'label', ':label']) }}
+                name="{{ $name }}"
+            >
+                <div class="relative">
+                    <input
+                        type="password"
+                        name="{{ $name }}"
+                        v-bind="field"
+                        :class="[errors.length ? 'border !border-red-600 hover:border-red-600' : '']"
+                        {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full rounded-md border px-3 py-2.5 text-sm text-gray-600 transition-all hover:border-gray-400 focus:border-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-400 dark:focus:border-gray-400 ltr:pr-10 rtl:pl-10']) }}
+                    />
+
+                    <button
+                        type="button"
+                        class="icon-view absolute top-1/2 -translate-y-1/2 transform cursor-pointer text-2xl ltr:right-2 rtl:left-2"
+                        :aria-label="'@lang('admin::app.components.form.password.show-password')'"
+                    >
+                    </button>
+                </div>
+            </v-field>
+        </v-password-visibility>
         @break
 
     @case('price')
@@ -327,6 +353,15 @@
     >
     </script>
 
+    <script
+        type="text/x-template"
+        id="v-password-visibility-template"
+    >
+        <div>
+            <slot></slot>
+        </div>
+    </script>
+
     <script type="module">
         app.component('v-checked-handler', {
             template: '#v-checked-handler-template',
@@ -341,6 +376,46 @@
                 this.field.checked = true;
 
                 this.field.onChange();
+            },
+        });
+
+        app.component('v-password-visibility', {
+            template: '#v-password-visibility-template',
+
+            data() {
+                return {
+                    showPassword: false,
+                };
+            },
+
+            mounted() {
+                const button = this.$el.querySelector('button[type="button"]');
+                const input = this.$el.querySelector('input[type="password"]');
+
+                if (button && input) {
+                    button.addEventListener('click', () => {
+                        this.showPassword = !this.showPassword;
+
+                        input.type = this.showPassword ? 'text' : 'password';
+
+                        button.classList.toggle('icon-view', !this.showPassword);
+                        button.classList.toggle('icon-view-close', this.showPassword);
+
+                        button.setAttribute(
+                            'aria-label',
+                            this.showPassword
+                                ? '@lang('admin::app.components.form.password.hide-password')'
+                                : '@lang('admin::app.components.form.password.show-password')'
+                        );
+                    });
+
+                    button.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            button.click();
+                        }
+                    });
+                }
             },
         });
     </script>

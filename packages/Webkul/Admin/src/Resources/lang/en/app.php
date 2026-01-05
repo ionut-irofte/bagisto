@@ -4631,6 +4631,13 @@ return [
     ],
 
     'components' => [
+        'form' => [
+            'password' => [
+                'show-password' => 'Show password',
+                'hide-password' => 'Hide password',
+            ],
+        ],
+
         'layouts' => [
             'header' => [
                 'account-title' => 'Account',

@@ -473,6 +473,13 @@ return [
             'default-toggle' => 'Default Toggle',
         ],
 
+        'form' => [
+            'password' => [
+                'show-password' => 'Show password',
+                'hide-password' => 'Hide password',
+            ],
+        ],
+
         'media' => [
             'index' => [
                 'add-attachments' => 'Add attachments',
